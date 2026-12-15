@@ -1,0 +1,74 @@
+:root{
+ --control-height:44px;--control-radius:10px;--control-border:#cbd5e5;
+ --accent-soft:#f3efff;--control-hover:#ae97eb;--ring:0 0 0 3px #6026e818;
+ --surface-shadow:0 2px 4px #24376104;
+}
+.card{box-shadow:var(--surface-shadow)}
+button,input,.search{transition:background-color .14s,color .14s,border-color .14s,box-shadow .14s}
+button:disabled{cursor:not-allowed;opacity:.53}
+button:not(:disabled):active{filter:brightness(.96)}
+button:is(.choice,.primary,.danger),.sub-actions button,.modal-actions button,.opts button,.buttons button{gap:8px}
+button:is(.primary,.danger),.sub-actions button,.modal-actions button,.opts button,.buttons button{box-shadow:0 1px 2px #1b2c5010}
+button.danger:not(:disabled):hover{background:#fff1f3;color:#b21a40;border-color:#e892a7}
+button svg,.search svg{width:18px;height:18px}
+input::placeholder{color:#707e95}
+input:not([type=file]):hover,.search:hover,.choice:not(:disabled):hover{border-color:var(--control-hover)}
+input:not([type=file]):focus,.search:focus-within,.choice[data-state=open],.choice:focus-visible{
+ outline:0;border-color:var(--purple);box-shadow:var(--ring)
+}
+.search{background:white;height:var(--control-height);border-radius:var(--control-radius);border-color:var(--control-border);padding-inline:12px;gap:9px}
+.search input,.search input:focus{height:100%;font-size:16px;box-shadow:none!important;outline:0}
+.buttons{gap:10px}
+.choice{font-weight:500;justify-content:space-between;padding:0 12px 0 14px;gap:16px}
+.choice>span{overflow:hidden;text-overflow:ellipsis}
+.choice>svg{width:16px;height:16px;color:var(--muted);transition:transform .15s}
+.choice[data-state=open]>svg{transform:rotate(180deg);color:var(--purple)}
+.choice[data-state=open],.choice:hover{color:inherit;background:white}
+.choice-menu{background:#fff;color:#14203b;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 32px #12255523,0 2px 6px #12255509;min-width:max(148px,var(--radix-select-trigger-width));max-height:min(306px,var(--radix-select-content-available-height));padding:5px;z-index:30;overflow:hidden}
+.choice-item,.choice-scroll{display:flex;align-items:center;border-radius:7px;cursor:pointer;outline:0}
+.choice-item{font-size:15px;padding:0 11px;min-height:38px;gap:16px;justify-content:space-between;user-select:none}
+.choice-item[data-state=checked]{font-weight:600;color:var(--purple);background:var(--accent-soft)}
+.choice-item[data-highlighted]{background:#eef2fa}
+.choice-item[data-highlighted][data-state=checked]{background:#eae2ff}
+.choice-item span:last-child:not(:first-child){display:flex}
+.choice-scroll{height:24px;justify-content:center;color:var(--muted)}
+.choice-scroll svg,.choice-item svg{width:17px;height:17px}
+.quality-choice,.prefs .choice{width:210px}
+.filters .choice{min-width:144px}
+.add>.choice:first-child{min-width:132px}
+.prefs label{max-width:540px}
+.modal-actions button,.sub-actions button,.opts button{border-radius:var(--control-radius)}
+.sub-name{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.sub-name b{font-size:17px;line-height:1.5}
+.sub-info{min-width:0}
+.provider{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;color:#5c4a98;background:var(--accent-soft);font-size:12px;line-height:1.55;font-weight:600}
+.provider.wy{background:#fff0f2;color:#c12847}
+.provider.tx{background:#e5f8ef;color:#08714a}
+.rename{width:32px;height:32px;flex:none;border:none;padding:0;border-radius:8px;color:var(--muted)}
+.rename svg{width:16px;height:16px}
+.sub small a{color:var(--muted);text-decoration:none;white-space:nowrap}
+.sub small a:hover{color:var(--purple);text-decoration:underline}
+.sub small a svg{width:13px;height:13px;vertical-align:-1px;margin-left:4px}
+.rename-dialog .modal-top p{margin-top:3px}
+.rename-dialog label{display:block;font-weight:600;margin-top:18px;font-size:15px}
+.rename-dialog input{display:block;width:100%;margin-top:7px;font-weight:400;font-size:16px}
+@media(max-width:790px){
+ :root{--control-height:42px}
+ header nav{padding:3px 0 7px;gap:2px}
+ header nav button{border:0;border-radius:var(--control-radius)}
+ header nav button[aria-pressed=true]{background:var(--accent-soft)}
+ .add{grid-template-columns:110px minmax(0,1fr);gap:10px}
+ .add>.choice:first-child{min-width:0}
+ .choice{width:100%;gap:5px;padding:0 9px;font-size:15px}
+ .choice-item{min-height:42px}
+ .filters .choice{width:auto;min-width:145px}
+ .prefs .choice{width:100%}
+ .opts button{gap:4px;padding-inline:8px}
+ .sub-name{gap:4px 7px}
+ .sub-name b{font-size:16px}
+ .sub-info{flex-basis:calc(100% - 72px)}
+ .sub-actions button{height:38px}
+ .sub{gap:10px 14px}
+ .buttons{gap:7px}
+ .buttons button{gap:5px}
+}

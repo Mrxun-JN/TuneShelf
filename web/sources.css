@@ -1,0 +1,19 @@
+.sources .heading{flex-wrap:wrap;gap:10px;padding:10px 0}
+.sources .heading h2{margin:0}
+.sources .heading small{display:inline-block;margin-left:8px}
+.sources .opts{color:var(--muted);font-size:14px;gap:12px}
+.source-icon{display:grid;place-items:center;width:42px;height:42px;background:#f2edff;color:var(--purple);border-radius:12px}
+.sources .online{color:#007453}
+.backtop{position:fixed;z-index:4;right:1.4vw;bottom:calc(26px + env(safe-area-inset-bottom));width:44px;height:44px;padding:0;border:1px solid #dfd3fc;color:var(--purple);border-radius:50%;box-shadow:0 5px 20px #1a1d4824}
+.backtop[hidden]{display:none}
+.picker .backtop{position:absolute;bottom:14px;right:18px}
+@media(max-width:1420px) and (min-width:1251px){
+ header nav{gap:0}header nav button{padding:0 7px}
+}
+@media(max-width:790px){
+ header nav{grid-template-columns:repeat(3,1fr)}
+ .backtop,.picker .backtop{left:15px;right:auto;bottom:calc(14px + env(safe-area-inset-bottom));height:39px;width:39px}
+ .sources .opts{width:auto}
+ .sources .musicrow .songname{min-width:45%}
+ .sources .heading button{padding:0 11px;font-size:14px}
+}
