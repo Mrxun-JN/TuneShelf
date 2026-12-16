@@ -15,7 +15,6 @@ from web import server
 
 class PanelTest(unittest.TestCase):
     def test_default_likes_subscription(self):
-        self.assertEqual(server.LIKED_ID,'wy:'+main.LIKED_PID)
         with (tempfile.TemporaryDirectory() as tmp,
               patch.object(server,'COMMAND',Path(tmp)/'actions.json'),
               patch.object(server,'LIKED_ID','wy:555'),
@@ -57,6 +56,7 @@ class PanelTest(unittest.TestCase):
                 self.assertIn('tx:42',settings['subs'])
                 self.assertFalse(settings['removedSubs'])
 
+    @patch.object(server,'LIKED_ID','wy:555')
     def test_subscription_display_names(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(server,'COMMAND',Path(tmp)/'actions.json'):
             db={'订阅':{'tx:42':{'name':'原歌单'}}}

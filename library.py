@@ -5,6 +5,7 @@ from urllib import request, parse, error
 from collections import Counter
 
 APP = Path(__file__).resolve().parent
+from config import BASE, LX_USER, LIKED_PID, PASSWORD_FILE
 import mutagen
 from mutagen.flac import FLAC
 from mutagen.mp3 import MP3
@@ -13,9 +14,8 @@ from mutagen.mp4 import MP4
 LIB = Path('/library')
 STATE = Path('/state')
 MANUAL = Path('/manual')
-BASE = 'http://lxserver.invalid:9527/api/'
 HISTORY = {'wy_'+i for i in json.loads((APP/'baseline.json').read_text())}
-HEADERS = {'Content-Type':'application/json','x-user-name':'music'}
+HEADERS = {'Content-Type':'application/json','x-user-name':LX_USER}
 
 class NoRedirect(request.HTTPRedirectHandler):
     def redirect_request(self,*args):
@@ -31,7 +31,7 @@ def api(route, body=None, retry=True):
         if exc.code not in (401,403) or not retry:
             raise
         HEADERS.pop('x-user-token',None)
-        login = api('user/login',dict(username='music',password=(STATE/'login').read_text()),False)
+        login = api('user/login',dict(username=LX_USER,password=PASSWORD_FILE.read_text('utf8').rstrip('\r\n')),False)
         HEADERS['x-user-token'] = login['token']
         return api(route,body,False)
 
@@ -64,7 +64,6 @@ def playlist(source, playlist_id):
         time.sleep(.5)
     raise ValueError('incomplete')
 
-LIKED_PID = '0'  # Unconfigured placeholder
 
 def favorites():
     return playlist('wy',LIKED_PID)
@@ -160,7 +159,7 @@ def check(p,s,quality):
                              (a.get('album') and s.get('albumName') and norm(a['album'][0])!=norm(s['albumName']))):
         raise ValueError('untagged')
     fmt = {'.flac':'flac','.mp3':'mp3','.m4a':'mov'}[ext]
-    subprocess.run([str(STATE/'ffmpeg'),'-nostdin','-v','error','-xerror','-protocol_whitelist','file',
+    subprocess.run(['ffmpeg','-nostdin','-v','error','-xerror','-protocol_whitelist','file',
                     '-f',fmt,'-i',str(p),'-map','0:a:0','-f','null','-'],
                    capture_output=True,check=True,timeout=100)
     return ext, md
@@ -182,8 +181,6 @@ def publish(src,dest):
             os.fsync(f.fileno())
             if digest(src)!=digest(tmp):
                 raise ValueError('copy')
-            if os.getuid()==0:
-                os.fchown(f.fileno(),1000,1000)
             os.fchmod(f.fileno(),0o644)
             os.link(tmp,dest)
         finally:

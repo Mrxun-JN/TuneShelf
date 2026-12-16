@@ -8,6 +8,32 @@ import main
 
 
 class SyncTest(unittest.TestCase):
+    def setUp(self):
+        from web import server
+        for module,field,value in [(server,'LIKED_ID','wy:555'),(main,'LIKED_PID','555'),(library,'LIKED_PID','555')]:
+            self.enterContext(patch.object(module,field,value))
+
+    def test_missing_likes_id(self):
+        from web import server
+        settings={}
+        with patch.object(server,'LIKED_ID',None):
+            self.assertIsNone(server.subscription_view({},settings))
+            self.assertFalse(settings['likesEnabled'])
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            for name in ('records','music','panel'):
+                (root/name).mkdir()
+            with (patch.multiple(main,DATA=root/'records',LIB=root/'music',LIKED_PID='',create=True,
+                                 singles=lambda:[],groups=lambda:[]),
+                  patch('os.path.ismount',return_value=True),patch.object(main,'favorites') as likes,
+                  patch.object(main,'wait_for_change',side_effect=StopIteration),
+                  self.assertRaises(StopIteration)):
+                main.run()
+            likes.assert_not_called()
+            saved=json.loads((root/'records'/'同步记录.json').read_text('utf8'))
+            self.assertEqual(saved['订阅'],{})
+            self.assertNotIn('收藏总数',saved)
+
     def test_deleted_playlist_is_not_rediscovered_after_restart(self):
         from web import server
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,6 +1,7 @@
 """LXServer private sources for the signed-in music account. Never execute JS here."""
 import base64, io, json, re, stat, threading, zipfile
-from urllib import request, error
+from urllib import request, error, parse
+from config import LX_USER
 
 MB=1024*1024
 MAX_BODY=12*MB
@@ -70,9 +71,9 @@ def unpack(files):
 
 def client(http,base,token):
     def call(route,**args):
-        body=json.dumps(dict(username='music',allowUnsafeVM=False,**args),ensure_ascii=False).encode() if args else None
+        body=json.dumps(dict(username=LX_USER,allowUnsafeVM=False,**args),ensure_ascii=False).encode() if args else None
         req=request.Request(base+'custom-source/'+route,body,{'Content-Type':'application/json',
-                            'x-user-name':'music','x-user-token':token})
+                            'x-user-name':LX_USER,'x-user-token':token})
         try:
             try:
                 resp=http.open(req,timeout=45)
@@ -96,8 +97,8 @@ def client(http,base,token):
 
 def listing(call):
     keys=('id','name','version','author','enabled','status')
-    return [{k:item.get(k) for k in keys} for item in call('list?username=music')
-            if item.get('owner')=='music' and not item.get('isPublic') and item.get('id')]
+    return [{k:item.get(k) for k in keys} for item in call('list?'+parse.urlencode({'username':LX_USER}))
+            if item.get('owner')==LX_USER and not item.get('isPublic') and item.get('id')]
 
 def switch(call,ident,enabled):
     result=call('toggle',id=ident,enabled=enabled)

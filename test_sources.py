@@ -27,18 +27,20 @@ class SourcesTest(unittest.TestCase):
             with self.assertRaises(sources.Problem):
                 sources.unpack([archive(items)])
 
+    @patch.object(sources,'LX_USER','listener')
     def test_private_only_and_partial_failure(self):
         rows=[dict(owner='open',id='open.js',isPublic=True)]
         def call(route,**args):
             if route=='upload':
                 if args['filename']=='old.js':
                     raise sources.Problem('同名音源已存在，未覆盖')
-                rows.append(dict(owner='music',id='new.js',enabled=False))
+                rows.append(dict(owner='listener',id='new.js',enabled=False))
                 return {'id':'new.js'}
             if route=='toggle':
                 self.assertEqual(args['id'],'new.js')
                 rows[1]['enabled']=args['enabled']
                 return rows[1]
+            self.assertEqual(route,'list?username=listener')
             return rows
         with patch.object(sources,'batch',dict(items=[],total=2,running=True)):
             sources.process(call,[('old.js','test'),('new.js','test')])

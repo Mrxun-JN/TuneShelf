@@ -46,8 +46,12 @@ def plan(slot,days,old):
     skip=set(json.loads(prefs.read_text('utf8'))['skip']) if prefs.exists() else set()
     files = {p.name:p for p in MUSIC.iterdir()
              if p.name not in skip and p.suffix.lower() in ('.flac','.mp3','.m4a') and not p.is_symlink() and p.is_file()}
+    if not files and not old:
+        return None
     seen = old.get('seen',{})
-    names,seconds = choose(files,seen,days*140*60,lambda n:mutagen.File(files[n]).info.length)
+    # A small library may rotate, but a missing mount must not shrink an existing list.
+    limit = min(175,max(len(files),len(old.get('tracks',[]))))
+    names,seconds = choose(files,seen,days*140*60,lambda n:mutagen.File(files[n]).info.length,limit)
     return dict(slot=slot,seconds=seconds,bytes=sum(files[n].stat().st_size for n in names),
                 tracks=names,seen={**seen,**dict.fromkeys(names,slot)})
 
@@ -72,6 +76,8 @@ def refresh(now):
     if old.get('slot','').split('_')[0]==slot:
         slot+='_'+str(request)
     new = plan(slot,days,old)
+    if new is None:
+        return
     new['refresh']=request
     save(latest,new)
     status = STATE/('batch-{slot}-{count}-{seconds}-{bytes}'.format(count=len(new['tracks']),**new))
@@ -83,9 +89,8 @@ def refresh(now):
 
 
 if __name__=='__main__':
-    os.setgroups([])
-    os.setgid(1000)
-    os.setuid(1000)
+    if os.getuid()==0:
+        raise SystemExit('Run the rotation worker via suite.py')
     os.umask(0o022)
     while True:
         try:

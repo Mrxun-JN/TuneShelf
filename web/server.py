@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock
 from urllib import request, error, parse
+from config import BASE, LX_USER, LIKED_PID
 if __package__:
     from . import sources
 else:
@@ -17,8 +18,8 @@ sessions = {}
 tokens = {}
 results = {}
 attempts = []
-LX = 'http://lxserver.invalid:9527/api/user/'
-LIKED_ID = 'wy:0'  # Unconfigured placeholder
+LX = BASE+'user/'
+LIKED_ID = 'wy:'+LIKED_PID if LIKED_PID else None
 
 class NoRedirect(request.HTTPRedirectHandler):
     def redirect_request(self,*args):
@@ -32,7 +33,7 @@ def login(password):
             return 429,{}
         attempts.append(now)
     http = request.build_opener(request.ProxyHandler({}),NoRedirect())
-    data = json.dumps(dict(username='music',password=password)).encode()
+    data = json.dumps(dict(username=LX_USER,password=password)).encode()
     req = request.Request(LX+'login',data,{'Content-Type':'application/json'})
     try:
         with http.open(req,timeout=8) as r:
@@ -72,7 +73,7 @@ def search(data,sid):
                 return 409,{}
         page=batch['page']
         source=batch['source']
-        headers={'x-user-token':tokens[sid],'x-user-name':'music'}
+        headers={'x-user-token':tokens[sid],'x-user-name':LX_USER}
     query=parse.urlencode(dict(name=batch['query'],source=source,page=page,limit=25))
     url=LX.removesuffix('user/')+'music/search?'+query
     http=request.build_opener(request.ProxyHandler({}),NoRedirect())
@@ -186,7 +187,7 @@ def subscription_view(db,settings):
     for key in ('订阅','异常'):
         db[key]={k:v for k,v in db.get(key,{}).items()
                  if k not in paused and subscription_key(k) not in removed and k!=LIKED_ID}
-    liked=None if subscription_key(LIKED_ID) in removed else LIKED_ID
+    liked=None if not LIKED_ID or subscription_key(LIKED_ID) in removed else LIKED_ID
     settings['likesEnabled']=bool(liked and liked not in paused)
     if not settings['likesEnabled']:
         db['异常'].pop('网易云',None)
@@ -371,7 +372,7 @@ class Panel(BaseHTTPRequestHandler):
                     if data.get('action')=='state' and data.get('revision')==rev:
                         code,result=200,dict(same=True,revision=rev,now=time.time())
                     else:
-                        db = json.loads(DB.read_text(encoding='utf8'))
+                        db = json.loads(DB.read_text(encoding='utf8')) if DB.exists() else {'tracks':{}}
                         settings = json.loads(COMMAND.read_text(encoding='utf8')) if COMMAND.exists() else {}
                         cat=json.loads(path.read_text('utf8')) if path.exists() else {}
                         code = 200 if data.get('action')=='state' else update(data,db,settings,sid,cat)
@@ -388,7 +389,7 @@ class Panel(BaseHTTPRequestHandler):
             if token:
                 try:
                     http=request.build_opener(request.ProxyHandler({}),NoRedirect())
-                    http.open(request.Request(LX+'logout',b'',{'x-user-token':token,'x-user-name':'music'}),timeout=4).close()
+                    http.open(request.Request(LX+'logout',b'',{'x-user-token':token,'x-user-name':LX_USER}),timeout=4).close()
                 except OSError:
                     pass
             self.reply(code,result)
@@ -400,7 +401,5 @@ class Panel(BaseHTTPRequestHandler):
 if __name__=='__main__':
     os.umask(0o077)
     if os.getuid()==0:
-        os.setgroups([])
-        os.setgid(1000)
-        os.setuid(1000)
+        raise SystemExit('Run the web server via suite.py')
     ThreadingHTTPServer(('0.0.0.0',9528),Panel).serve_forever()

@@ -3,9 +3,20 @@ import unittest
 from unittest.mock import MagicMock, patch, call
 
 import suite
+import config
 
 
 class SuiteTest(unittest.TestCase):
+    def test_service_settings(self):
+        self.assertEqual(config.api_base('https://lx.example.org/player/'),'https://lx.example.org/player/api/')
+        for url in ('ftp://host','http://','http://user:pass@host','http://host:70000','http://host/?token=x'):
+            with self.assertRaises(ValueError):
+                config.api_base(url)
+        with patch.dict(suite.os.environ,PUID='1101',PGID='1102'):
+            self.assertEqual(suite.identity(),(1101,1102))
+        with patch.dict(suite.os.environ,PUID='0'),self.assertRaises(ValueError):
+            suite.identity()
+
     def test_worker_exit_stops_other_jobs(self):
         children = [MagicMock(pid=pid) for pid in (101,102,103)]
         for child in children:

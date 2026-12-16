@@ -17,6 +17,7 @@ Thumbs.db
 .env.*
 !.env.example
 login
+secrets/
 *.pem
 *.key
 *.log

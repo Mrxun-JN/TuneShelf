@@ -102,7 +102,7 @@ def run():
         removed_subs = set(requests.get('removedSubs',[]))
         def stopped(ident):
             return ident in paused_subs or hashlib.sha256(ident.encode()).hexdigest() in removed_subs
-        likes_enabled = not stopped('wy:'+LIKED_PID)
+        likes_enabled = bool(LIKED_PID) and not stopped('wy:'+LIKED_PID)
         obsolete = [ident for ident in cache if stopped(ident)]
         for ident in obsolete:
             del cache[ident]
@@ -238,7 +238,7 @@ def run():
         db['累计'] = dict(totals)
         db['本轮跳过'] = dict(counts)
         save(dbfile,db)
-        mark(time.strftime('%Y%m%d-%H%M%S')+'-daily0300-subs'+str(len(cache))+'-wy'+str(len(liked))+'-lists'+str(db.get('歌单数',0))+
+        mark(time.strftime('%Y%m%d-%H%M%S')+f'-daily{hour:02d}00-subs'+str(len(cache))+'-wy'+str(len(liked))+'-lists'+str(db.get('歌单数',0))+
              '-added'+str(totals['added'])+'-failed'+str(totals['failed'])+'-left'+str(db['排队'])+
              '-errors'+str(len(issues))+'-invalid'+str(counts['invalid']))
         end = time.time()
@@ -248,13 +248,9 @@ if __name__=='__main__':
     DATA = STATE/'records'
     os.umask(0o077)
     if os.getuid()==0:
-        if not DATA.exists():
-            DATA.mkdir()
-            os.chown(DATA,1000,1000)
-        os.chown(STATE/'login',1000,1000,follow_symlinks=False)
-        os.setgroups([])
-        os.setgid(1000)
-        os.setuid(1000)
+        raise SystemExit('Run the downloader as a non-root user via suite.py')
+    if not os.access(PASSWORD_FILE,os.R_OK) or not os.access(LIB,os.R_OK|os.W_OK|os.X_OK):
+        raise SystemExit('请检查运行用户对密码文件的读取权限和对曲库的读写权限')
     while True:
         try:
             run()

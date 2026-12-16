@@ -110,8 +110,9 @@ export function Trip({cat,act,settings,busy}){
  const {ask}=useFeedback()
  const b=cat.batch||{}, rows=(b.tracks||[]).map(name=>({name})),n=Math.round((b.seconds||0)/60)
  const pending=(settings.rotate||'')!==(b.refresh||'')
- return <><section className="card sheet"><div className="heading"><h2>每日通勤 · {rows.length} 首</h2><button disabled={busy||pending||!!cat.alert} onClick={()=>ask('换一批','立即更换歌曲，并更新飞牛音乐中的「每日通勤」？',()=>act('rotate',{},'换歌请求已提交'))}><RefreshCw/>{pending?'等待轮换':'换一批'}</button></div>
- <p>{b.slot?.split('_')[0]} · {Math.floor(n/60)} 小时 {n%60} 分钟</p><p>周三 04:00 选约 9 小时 20 分钟，周日 04:00 选约 7 小时。这里显示轮换名单，飞牛音乐另行同步。</p>
+ if(!cat.batch)return <section className="card sheet"><h2>每日通勤</h2><p>曲库中有可用歌曲后会自动生成第一份名单。</p></section>
+ return <><section className="card sheet"><div className="heading"><h2>每日通勤 · {rows.length} 首</h2><button disabled={busy||pending||!!cat.alert} onClick={()=>ask('换一批','立即重新生成通勤名单？',()=>act('rotate',{},'换歌请求已提交'))}><RefreshCw/>{pending?'等待轮换':'换一批'}</button></div>
+ <p>{b.slot?.split('_')[0]} · {Math.floor(n/60)} 小时 {n%60} 分钟</p><p>周三 04:00 选约 9 小时 20 分钟，周日 04:00 选约 7 小时。这里只生成名单，写入飞牛音乐需另行配置同步服务。</p>
  {b.error&&<div role="alert">轮换失败，稍后重试。</div>}</section>
  <List rows={rows} render={(r,i)=><Song name={r.name} i={i} key={r.name}/>}/></>
 }

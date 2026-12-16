@@ -49,6 +49,7 @@ class Catalog(unittest.TestCase):
         self.assertTrue(self.reconcile(self.cat['alert']['signature']))
         self.assertEqual(len(self.cat['blocks']),6)
 
+    @patch.object(main,'LIKED_PID','555')
     def test_paused_then_removed(self):
         def run_once():
             with self.assertRaises(StopIteration):

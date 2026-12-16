@@ -1,0 +1,15 @@
+*
+!requirements.txt
+!baseline.json
+!suite.py
+!main.py
+!library.py
+!catalog.py
+!config.py
+!commute/rotate.py
+!web/*.py
+!web/*.jsx
+!web/*.css
+!web/index.html
+!web/libraryOrder.js
+!web/package*.json

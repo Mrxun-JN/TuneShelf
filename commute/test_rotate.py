@@ -9,6 +9,20 @@ import rotate
 
 
 class Rotation(unittest.TestCase):
+    def test_first_start(self):
+        with tempfile.TemporaryDirectory() as d, patch.multiple(rotate,STATE=Path(d),MUSIC=Path(d)):
+            now=datetime(2026,12,13,5,tzinfo=TZ)
+            latest=Path(d)/'rotation.json'
+            rotate.refresh(now)
+            self.assertFalse(latest.exists())
+            (Path(d)/'one.mp3').touch()
+            with patch.object(rotate.mutagen,'File') as read:
+                read.return_value.info.length=180
+                rotate.refresh(now)
+                rotate.refresh(datetime(2026,12,16,5,tzinfo=TZ))
+            self.assertEqual(rotate.json.loads(latest.read_text('utf8'))['slot'],'2026-12-16')
+            self.assertEqual(rotate.json.loads(latest.read_text('utf8'))['tracks'],['one.mp3'])
+
     def test_period(self):
         for day,hour,slot,days in [(13,3,9,4),(13,4,13,3),(14,16,13,3),
                                    (16,3,13,3),(16,4,16,4),(19,12,16,4),(20,4,20,3)]:

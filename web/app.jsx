@@ -22,7 +22,7 @@ function Brand(){return <strong className="brand"><span><ChartNoAxesColumn size=
 
 async function send(action,args={}){
  const res=await fetch('./api',{method:'POST',headers:{'Content-Type':'application/json','X-Panel':'1','X-Session':sessionStorage.panel||''},body:JSON.stringify({action,...args})})
- if(!res.ok)throw Object.assign(new Error(({400:'请检查所填信息或重新选择歌曲',401:'请使用 LXServer 的 music 账号密码登录',409:'任务尚未完成、订阅已存在或歌曲状态已变化，请刷新后再试',429:'登录过于频繁，请稍后再试'})[res.status]||'服务暂时无法连接，请稍后重试'),{status:res.status})
+ if(!res.ok)throw Object.assign(new Error(({400:'请检查所填信息或重新选择歌曲',401:'请检查已配置的 LXServer 账号密码',409:'任务尚未完成、订阅已存在或歌曲状态已变化，请刷新后再试',429:'登录过于频繁，请稍后再试'})[res.status]||'服务暂时无法连接，请稍后重试'),{status:res.status})
  return res.json()
 }
 function Login({onLogin}){
@@ -30,13 +30,13 @@ function Login({onLogin}){
  const [busy,setBusy]=useState(false)
  async function submit(e){
   e.preventDefault()
-  if(!e.currentTarget.password.value)return notify('请输入 music 账号密码',true)
-  if(!window.isSecureContext)return notify('远程登录请使用飞牛的 HTTPS 代理入口。',true)
+  if(!e.currentTarget.password.value)return notify('请输入 LXServer 密码',true)
+  if(!window.isSecureContext)return notify('请使用 HTTPS 或在本机通过 localhost 登录。',true)
   setBusy(true)
   try{const r=await send('login',{password:e.currentTarget.password.value});sessionStorage.panel=r.token;onLogin()}
   catch(err){notify(err.message,true);setBusy(false)}
  }
- return <main className="center"><form noValidate className="card login" onSubmit={submit}><Brand/><h1>登录管理页</h1><p>使用 LXServer 的 music 账号</p><label>密码<input name="password" type="password" autoComplete="current-password" required placeholder="输入 music 账号密码"/></label><button className="primary" disabled={busy}>{busy?'登录中…':'登录'}</button></form></main>
+ return <main className="center"><form noValidate className="card login" onSubmit={submit}><Brand/><h1>登录管理页</h1><p>使用部署时指定的 LXServer 账号</p><label>密码<input name="password" type="password" autoComplete="current-password" required placeholder="输入 LXServer 密码"/></label><button className="primary" disabled={busy}>{busy?'登录中…':'登录'}</button></form></main>
 }
 function Stats({db,records,settings}){
  return <div className="stats card">{[[Heart,'网易云喜欢',settings.likesEnabled===false?'–':db.收藏总数??'–'],[Layers,'排队中',db.排队||0],[Check,'已入库',records.filter(t=>t.type==='added').length],[TriangleAlert,'待重试',records.filter(t=>t.type==='failed').length]].map(([Icon,label,n],i)=><div className={'stat c'+i} key={label}><span className="tile"><Icon/></span><div>{label}<b>{n}</b></div></div>)}</div>
